@@ -1,17 +1,12 @@
 /**
  * Node Ultimate for Loon
- * 输出全部节点信息（用于复制导入）
- * Author: Leslie
+ * 强化节点抓取版（适配博客 / 搬运站）
  */
-
-/* ========= 0. 安全初始化 ========= */
 
 const args =
   typeof $argument !== 'undefined' && $argument
     ? $argument
     : {};
-
-/* ========= 1. 参数 ========= */
 
 const isTest = args.test === 'true';
 const enable = args.enable !== 'false';
@@ -21,9 +16,23 @@ const URLS = (args.urls || '')
   .map(u => u.trim())
   .filter(Boolean);
 
-const STORE_KEY = 'node_ultimate_all_nodes';
+/* ========== 工具函数 ========== */
 
-/* ========= 2. 工具函数 ========= */
+// HTML 实体解码（关键）
+function htmlDecode(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) =>
+      String.fromCharCode(parseInt(h, 16))
+    )
+    .replace(/&#([0-9]+);/g, (_, d) =>
+      String.fromCharCode(parseInt(d, 10))
+    );
+}
 
 function notify(title, sub, body) {
   $notification.post(title, sub, body);
@@ -38,21 +47,48 @@ function fetchURL(url) {
   });
 }
 
-function extractAllNodes(text) {
-  const ss = text.match(/ss:\/\/[^\s"'<>]+/gi) || [];
-  const trojan =
-    text.match(/trojan:\/\/[^\s"'<>]+/gi) || [];
-  const vless =
-    text.match(/vless:\/\/[^\s"'<>]+/gi) || [];
-
-  return [...ss, ...trojan, ...vless];
+// Base64 尝试解码
+function tryBase64(str) {
+  try {
+    const decoded = atob(str.trim());
+    if (decoded.includes('://')) return decoded;
+  } catch (_) {}
+  return null;
 }
 
-function uniq(arr) {
-  return Array.from(new Set(arr));
+// 提取所有可能的节点
+function extractNodes(raw) {
+  const text = htmlDecode(raw);
+  let result = [];
+
+  // 1️⃣ 直接协议匹配（强化）
+  const direct =
+    text.match(
+      /(ss|trojan|vless|vmess):\/\/[^\s"'<>]+/gi
+    ) || [];
+  result.push(...direct);
+
+  // 2️⃣ Markdown / code block 内 base64
+  const base64Blocks =
+    text.match(
+      /[A-Za-z0-9+/=]{100,}/g
+    ) || [];
+
+  for (const b of base64Blocks) {
+    const decoded = tryBase64(b);
+    if (decoded) {
+      const nodes =
+        decoded.match(
+          /(ss|trojan|vless|vmess):\/\/[^\s"'<>]+/gi
+        ) || [];
+      result.push(...nodes);
+    }
+  }
+
+  return Array.from(new Set(result));
 }
 
-/* ========= 3. 主逻辑 ========= */
+/* ========== 主逻辑 ========== */
 
 (async () => {
   try {
@@ -66,47 +102,32 @@ function uniq(arr) {
     for (const url of URLS) {
       try {
         const body = await fetchURL(url);
-        const nodes = extractAllNodes(body);
+        const nodes = extractNodes(body);
         allNodes.push(...nodes);
-      } catch (e) {
-        // 忽略单 URL 失败
-      }
+      } catch (_) {}
     }
 
-    allNodes = uniq(allNodes);
-
-    // 缓存（方便下次对比 / 扩展）
-    $persistentStore.write(
-      JSON.stringify({
-        time: Date.now(),
-        nodes: allNodes,
-      }),
-      STORE_KEY
-    );
+    allNodes = Array.from(new Set(allNodes));
 
     if (allNodes.length === 0) {
       notify(
-        '⚠️ 未发现节点',
-        '页面中未解析到任何 ss / trojan / vless',
-        ''
+        '⚠️ 未抓取到节点',
+        '已解析页面，但未发现可识别协议',
+        '建议确认页面是否为订阅 / 节点展示页'
       );
       $done();
       return;
     }
 
-    /* ========= 4. 关键：完整输出 ========= */
-
-    const output = allNodes.join('\n');
-
     notify(
-      isTest ? '🧪 测试：节点完整输出' : '📦 节点完整列表',
-      `共 ${allNodes.length} 个节点（长按复制）`,
-      output
+      isTest ? '🧪 测试：节点抓取成功' : '📦 节点完整输出',
+      `共 ${allNodes.length} 个节点（可复制）`,
+      allNodes.join('\n')
     );
   } catch (err) {
     notify(
-      '❌ 插件异常',
-      '节点输出失败',
+      '❌ 脚本异常',
+      '节点抓取失败',
       String(err)
     );
   } finally {
