@@ -1,6 +1,6 @@
 /**
- * Node Ultimate for Loon
- * 强化节点抓取版（适配博客 / 搬运站）
+ * Node Ultimate - Loon
+ * 针对 code#node-code-content 的精准解析版本
  */
 
 const args =
@@ -8,37 +8,18 @@ const args =
     ? $argument
     : {};
 
-const isTest = args.test === 'true';
-const enable = args.enable !== 'false';
-
 const URLS = (args.urls || '')
   .split('|')
   .map(u => u.trim())
   .filter(Boolean);
 
-/* ========== 工具函数 ========== */
-
-// HTML 实体解码（关键）
-function htmlDecode(str) {
-  return str
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) =>
-      String.fromCharCode(parseInt(h, 16))
-    )
-    .replace(/&#([0-9]+);/g, (_, d) =>
-      String.fromCharCode(parseInt(d, 10))
-    );
-}
+const isTest = args.test === 'true';
 
 function notify(title, sub, body) {
   $notification.post(title, sub, body);
 }
 
-function fetchURL(url) {
+function fetch(url) {
   return new Promise((resolve, reject) => {
     $httpClient.get(url, (err, resp, body) => {
       if (err) reject(err);
@@ -50,85 +31,93 @@ function fetchURL(url) {
 // Base64 尝试解码
 function tryBase64(str) {
   try {
-    const decoded = atob(str.trim());
-    if (decoded.includes('://')) return decoded;
+    const d = atob(str.trim());
+    if (d.includes('://')) return d;
   } catch (_) {}
   return null;
 }
 
-// 提取所有可能的节点
-function extractNodes(raw) {
-  const text = htmlDecode(raw);
-  let result = [];
+// 核心解析函数
+function parseNodes(html) {
+  let nodes = [];
 
-  // 1️⃣ 直接协议匹配（强化）
-  const direct =
-    text.match(
+  // 1️⃣ 精准提取 code#node-code-content
+  const codeMatch = html.match(
+    /<code[^>]*id=["']node-code-content["'][^>]*>([\s\S]*?)<\/code>/i
+  );
+  if (!codeMatch) return [];
+
+  let content = codeMatch[1];
+
+  // 2️⃣ HTML 实体 + URL 解码
+  content = content
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+  try {
+    content = decodeURIComponent(content);
+  } catch (_) {}
+
+  // 3️⃣ 直接协议
+  nodes.push(
+    ...(content.match(
       /(ss|trojan|vless|vmess):\/\/[^\s"'<>]+/gi
-    ) || [];
-  result.push(...direct);
+    ) || [])
+  );
 
-  // 2️⃣ Markdown / code block 内 base64
+  // 4️⃣ Base64 再解码
   const base64Blocks =
-    text.match(
-      /[A-Za-z0-9+/=]{100,}/g
-    ) || [];
+    content.match(/[A-Za-z0-9+/=]{80,}/g) || [];
 
   for (const b of base64Blocks) {
     const decoded = tryBase64(b);
     if (decoded) {
-      const nodes =
-        decoded.match(
+      nodes.push(
+        ...(decoded.match(
           /(ss|trojan|vless|vmess):\/\/[^\s"'<>]+/gi
-        ) || [];
-      result.push(...nodes);
+        ) || [])
+      );
     }
   }
 
-  return Array.from(new Set(result));
+  return Array.from(new Set(nodes));
 }
 
-/* ========== 主逻辑 ========== */
+/* ========== 主流程 ========== */
 
 (async () => {
   try {
-    if (!enable && !isTest) {
-      $done();
-      return;
-    }
-
     let allNodes = [];
 
     for (const url of URLS) {
-      try {
-        const body = await fetchURL(url);
-        const nodes = extractNodes(body);
-        allNodes.push(...nodes);
-      } catch (_) {}
+      const html = await fetch(url);
+      const nodes = parseNodes(html);
+      allNodes.push(...nodes);
     }
 
     allNodes = Array.from(new Set(allNodes));
 
     if (allNodes.length === 0) {
       notify(
-        '⚠️ 未抓取到节点',
-        '已解析页面，但未发现可识别协议',
-        '建议确认页面是否为订阅 / 节点展示页'
+        '⚠️ 未解析到节点',
+        '已定位 code#node-code-content',
+        '请确认页面内容未变更'
       );
       $done();
       return;
     }
 
     notify(
-      isTest ? '🧪 测试：节点抓取成功' : '📦 节点完整输出',
-      `共 ${allNodes.length} 个节点（可复制）`,
+      isTest ? '🧪 测试成功' : '📦 节点抓取完成',
+      `共 ${allNodes.length} 个节点`,
       allNodes.join('\n')
     );
-  } catch (err) {
+  } catch (e) {
     notify(
       '❌ 脚本异常',
-      '节点抓取失败',
-      String(err)
+      '解析失败',
+      String(e)
     );
   } finally {
     $done();
