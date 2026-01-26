@@ -1,89 +1,91 @@
 /**
  * 网页节点终极插件
  * Author: Leslie
- * Argument 顺序必须与 plugin.conf 中 arg1 ~ arg12 完全一致
+ * 兼容 Loon Plugin Argument（arg1 ~ arg13）
  */
 
-/**
- * Loon Plugin Argument 规则：
- * {arg1},{arg2}... 会按顺序组成一个字符串传入 $argument
- * 例如：true,https://xxx,ss,trojan,true,...
- */
-if (typeof $argument !== 'string') {
+/* ================== 测试模式判断 ================== */
+const isTestMode = ($argument === 'test');
+
+/* ================== 参数解析 ================== */
+let enable = true;
+let urlsRaw = '';
+let protocolsRaw = '';
+let notifyOnlyNew = true;
+let detectStructure = true;
+let tgToken = '';
+let tgChatId = '';
+let barkUrl = '';
+let cookie = '';
+let basicUser = '';
+let basicPass = '';
+
+if (!isTestMode && typeof $argument === 'string') {
+  const args = $argument.split(',');
+
+  enable          = args[0] === 'true';   // arg1
+  urlsRaw         = args[1] || '';         // arg2
+  protocolsRaw    = args[2] || '';         // arg3
+  notifyOnlyNew   = args[3] === 'true';    // arg4
+  detectStructure = args[4] === 'true';    // arg5
+  tgToken         = args[6] || '';         // arg7
+  tgChatId        = args[7] || '';         // arg8
+  barkUrl         = args[8] || '';         // arg9
+  cookie          = args[9] || '';         // arg10
+  basicUser       = args[10] || '';        // arg11
+  basicPass       = args[11] || '';        // arg12
+}
+
+if (!enable && !isTestMode) {
   $done();
   return;
 }
 
-const args = $argument.split(',');
-
-/** ===== 参数映射（顺序极其重要） ===== */
-const enable            = args[0] === 'true';                 // arg1
-const urlsRaw           = args[1] || '';                       // arg2
-const protocolsRaw      = args[2] || '';                       // arg3
-const notifyOnlyNew     = args[3] === 'true';                  // arg4
-const detectStructure   = args[4] === 'true';                  // arg5
-const cronExpr          = args[5] || '';                       // arg6（JS 中不用）
-const tgToken           = args[6] || '';                       // arg7
-const tgChatId          = args[7] || '';                       // arg8
-const barkUrl           = args[8] || '';                       // arg9
-const cookie            = args[9] || '';                       // arg10
-const basicUser         = args[10] || '';                      // arg11
-const basicPass         = args[11] || '';                      // arg12
-
-if (!enable) {
-  $done();
-  return;
-}
-
-/** ===== 基础数据 ===== */
-const urls = urlsRaw.split('|').map(u => u.trim()).filter(Boolean);
-const protocols = protocolsRaw.split(',').map(p => p.trim()).filter(Boolean);
+const urls = urlsRaw.split('|').map(v => v.trim()).filter(Boolean);
+const protocols = protocolsRaw.split(',').map(v => v.trim()).filter(Boolean);
 const store = $persistentStore;
 
-/** ===== 主流程 ===== */
+/* ================== 主逻辑 ================== */
 (async () => {
+
+  if (isTestMode) {
+    notify(
+      '🧪 插件测试成功',
+      '脚本已正常执行',
+      '如果你看到这条通知，说明插件配置与运行环境正常'
+    );
+  }
+
   let allNodes = [];
 
   for (const url of urls) {
     const html = await fetchPage(url);
     if (!html) continue;
 
-    /** 页面 Hash 变化检测 */
-    const hash = simpleHash(html);
-    const hashKey = `hash:${url}`;
-    const oldHash = store.read(hashKey);
+    const hash = hashText(html);
+    const oldHash = store.read(`hash:${url}`);
 
     if (detectStructure && oldHash && oldHash !== hash) {
-      notify(
-        '⚠️ 页面结构变化',
-        url,
-        'HTML 结构发生变化'
-      );
+      notify('⚠️ 页面结构变化', url, 'HTML Hash 已变化');
     }
-    store.write(hash, hashKey);
+    store.write(hash, `hash:${url}`);
 
-    /** 节点提取 */
     allNodes.push(...extractNodes(html));
   }
 
-  /** 去重 */
-  const uniqNodes = [...new Set(allNodes)];
-
-  /** 新增判断 */
+  const uniq = [...new Set(allNodes)];
   const oldCount = Number(store.read('node_count') || 0);
-  const newCount = uniqNodes.length;
-  store.write(String(newCount), 'node_count');
+  store.write(String(uniq.length), 'node_count');
 
-  if (notifyOnlyNew && newCount <= oldCount) {
+  if (notifyOnlyNew && !isTestMode && uniq.length <= oldCount) {
     $done();
     return;
   }
 
-  /** 类型统计 */
   const stat = {};
-  uniqNodes.forEach(n => {
-    const type = n.split('://')[0];
-    stat[type] = (stat[type] || 0) + 1;
+  uniq.forEach(n => {
+    const t = n.split('://')[0];
+    stat[t] = (stat[t] || 0) + 1;
   });
 
   const statText = Object.entries(stat)
@@ -91,33 +93,33 @@ const store = $persistentStore;
     .join('\n');
 
   notify(
-    '🚀 节点更新',
-    `新增 ${Math.max(newCount - oldCount, 0)} 个`,
+    isTestMode ? '🧪 测试完成' : '🚀 节点更新',
+    isTestMode ? '插件运行正常' : `新增 ${Math.max(uniq.length - oldCount, 0)} 个节点`,
     statText
   );
 
   $done();
 })();
 
-/** ===== 工具函数 ===== */
+/* ================== 工具函数 ================== */
 
 function extractNodes(html) {
-  const result = [];
-  protocols.forEach(proto => {
-    const re = new RegExp(`${proto}://[^\\s"'<>]+`, 'g');
-    const match = html.match(re);
-    if (match) result.push(...match);
+  let out = [];
+  protocols.forEach(p => {
+    const re = new RegExp(`${p}://[^\\s"'<>]+`, 'g');
+    const m = html.match(re);
+    if (m) out.push(...m);
   });
-  return result;
+  return out;
 }
 
-function simpleHash(text) {
-  let hash = 0;
+function hashText(text) {
+  let h = 0;
   for (let i = 0; i < text.length; i++) {
-    hash = ((hash << 5) - hash) + text.charCodeAt(i);
-    hash |= 0;
+    h = ((h << 5) - h) + text.charCodeAt(i);
+    h |= 0;
   }
-  return String(hash);
+  return String(h);
 }
 
 function fetchPage(url) {
@@ -128,30 +130,23 @@ function fetchPage(url) {
       headers['Authorization'] =
         'Basic ' + Buffer.from(`${basicUser}:${basicPass}`).toString('base64');
     }
-
-    $httpClient.get({ url, headers }, (err, resp, data) => {
-      if (err || !data) resolve(null);
-      else resolve(data);
+    $httpClient.get({ url, headers }, (err, _, data) => {
+      resolve(err ? null : data);
     });
   });
 }
 
-function notify(title, subtitle, body) {
-  /** Telegram */
+function notify(title, sub, body) {
   if (tgToken && tgChatId) {
     $httpClient.post(
       {
         url: `https://api.telegram.org/bot${tgToken}/sendMessage`,
-        body: {
-          chat_id: tgChatId,
-          text: `${title}\n${subtitle}\n${body}`
-        }
+        body: { chat_id: tgChatId, text: `${title}\n${sub}\n${body}` }
       },
       () => {}
     );
   }
 
-  /** Bark */
   if (barkUrl) {
     $httpClient.get(
       `${barkUrl}/${encodeURIComponent(title + '\n' + body)}`,
@@ -159,6 +154,5 @@ function notify(title, subtitle, body) {
     );
   }
 
-  /** Loon 本地通知 */
-  $notification.post(title, subtitle, body);
+  $notification.post(title, sub, body);
 }
