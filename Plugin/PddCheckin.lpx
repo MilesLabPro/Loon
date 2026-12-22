@@ -1,0 +1,13 @@
+#!name=拼多多打卡（自动获取 CK）
+#!desc=拼多多每日打卡与消费券自动点亮，每天08:18。首次请打开拼多多百亿补贴会员打卡页获取CK。原作者 ZenmoFeiShi，Loon适配 Miles[https://github.com/MilesLabPro]，个人学习非商业，如原作者要求立即删除。
+#!author=ZenmoFeiShi / Miles[https://github.com/MilesLabPro]
+#!homepage=https://github.com/ZenmoFeiShi/Qx
+
+[Script]
+http-request ^https:\/\/m\.pinduoduo\.net\/ script-path=https://cdn.jsdelivr.net/gh/MilesLabPro/Loon@main/Plugin/pdddk-loon.js, requires-body=false, tag=拼多多打卡-抓CK1
+http-request ^https:\/\/api\.pinduoduo\.com\/api\/ script-path=https://cdn.jsdelivr.net/gh/MilesLabPro/Loon@main/Plugin/pdddk-loon.js, requires-body=false, tag=拼多多打卡-抓CK2
+http-request ^https:\/\/mobile\.yangkeduo\.com\/ script-path=https://cdn.jsdelivr.net/gh/MilesLabPro/Loon@main/Plugin/pdddk-loon.js, requires-body=false, tag=拼多多打卡-抓CK3
+cron "18 8 * * *" script-path=https://cdn.jsdelivr.net/gh/MilesLabPro/Loon@main/Plugin/pdddk-loon.js, tag=拼多多打卡
+
+[MITM]
+hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
