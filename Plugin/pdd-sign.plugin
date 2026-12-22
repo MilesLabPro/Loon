@@ -1,0 +1,15 @@
+#!name = 拼多多打卡签到
+#!desc = 每天 8:20 自动打卡，首次手动打卡一次存请求
+#!author = Nono
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/87/59/ef/8759ef70-c24c-7779-dc29-56e3768f8ebf/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/256x256bb.jpg
+#!date = 2026-12-19
+#!tag = 签到脚本
+
+[Script]
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/brand-burberry\/bybt_point\/manual_sign/i then script("https://cdn.jsdelivr.net/gh/MilesLabPro/Loon@main/Plugin/pdd-sign.js") with tag="PddSign-save", timeout=10, requires_body=true
+cron "20 8 * * *" then script("https://cdn.jsdelivr.net/gh/MilesLabPro/Loon@main/Plugin/pdd-sign.js") with tag="PddSign", timeout=30
+
+[Mitm]
+hostname = api.pinduoduo.com
+
+# Fork备份自 Xiang-0925/Loon-Plugins (原作者 Nono)，脚本链接换jsDelivr，个人学习非商业，如原作者要求立即删除。Miles[https://github.com/MilesLabPro]
