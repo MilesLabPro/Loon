@@ -2,6 +2,7 @@
 #!desc=京东比价+历史价格折线（基于可莉京东比价，新增jd_price1折线脚本；Miles[https://github.com/MilesLabPro]适配，如原作者要求立即删除）
 #!author=wf021325,githubdulong,mw418,Miles[https://github.com/MilesLabPro]
 #!homepage=https://kelee.one
+#!icon=https://img10.360buyimg.com/img/jfs/t1/134655/35/18327/17546/610a31f3E57c1d9e5/9d5c1d0c3b8a0f0a.png
 
 [Script]
 http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com script-path=https://kelee.one/Tool/Loon/Script/JD_Price.js, requires-body=true, timeout=30, tag=慢慢买捕获令牌
