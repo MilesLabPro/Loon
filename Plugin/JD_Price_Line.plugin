@@ -1,13 +1,11 @@
 #!name=京东比价折线
-#!desc=京东原比价+历史价格折线（Miles[https://github.com/MilesLabPro]适配，原作者wf021325,githubdulong,mw418，如原作者要求立即删除）
-#!author=wf021325,githubdulong,mw418,Miles[https://github.com/MilesLabPro]
+#!desc=京东比价折线（Miles[https://github.com/MilesLabPro]适配，原作者小白脸/githubdulong，如原作者要求立即删除）
+#!author=githubdulong,Miles[https://github.com/MilesLabPro]
 #!icon=https://cdn.jsdelivr.net/gh/MilesLabPro/loon-icons@main/icons/jd.png
 
 [Script]
-http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com script-path=https://kelee.one/Tool/Loon/Script/JD_Price.js, requires-body=true, timeout=30, tag=慢慢买捕获令牌
-http-response ^https?:\/\/in\.m\.jd\.com\/product\/graphext script-path=https://kelee.one/Tool/Loon/Script/JD_Price.js, requires-body=true, timeout=30, tag=京东原比价
 http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://cdn.jsdelivr.net/gh/githubdulong/Script@master/MmmCK.js, requires-body=true, timeout=30, tag=慢慢买CK
-http-response ^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://cdn.jsdelivr.net/gh/githubdulong/Script@master/jd_price.js, requires-body=true, timeout=120, tag=京东历史价格折线
+http-response ^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://cdn.jsdelivr.net/gh/githubdulong/Script@master/jd_price.js, requires-body=true, timeout=30, tag=京东比价折线
 
 [MITM]
 hostname = in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
