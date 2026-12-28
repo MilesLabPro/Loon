@@ -1,0 +1,9 @@
+#!name=京东比价折线
+#!desc=慢慢买捕获Cookie后京东商品页显示比价与历史折线，无返佣
+#!author=Miles
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
+[Script]
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://cdn.jsdelivr.net/gh/githubdulong/Script@master/MmmCK.js, requires-body=true, timeout=10, tag=捕获令牌
+http-response ^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://cdn.jsdelivr.net/gh/githubdulong/Script@master/jd_price.js, requires-body=true, timeout=30, tag=京东比价折线
+[MITM]
+hostname = in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
