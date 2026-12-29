@@ -7,7 +7,7 @@
 dark_mode = switch,true,type=boolean,tag=黑暗模式,desc=开启后折线强制深色
 cookie_capture = switch,true,type=boolean,tag=获取Cookie,desc=关闭后不再捕获慢慢买Cookie
 [Script]
-http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/MilesLabPro/Loon/main/Script/jd_price_line.js, requires-body=true, timeout=30, tag=慢慢买CK, argument=[{dark_mode},{cookie_capture}]
-http-response ^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/MilesLabPro/Loon/main/Script/jd_price_line.js, requires-body=true, timeout=30, tag=京东比价折线, argument=[{dark_mode},{cookie_capture}]
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/MilesLabPro/Loon/main/Script/jd_price_line.js?v=5, requires-body=true, timeout=30, tag=慢慢买CK, argument=[{dark_mode},{cookie_capture}]
+http-response ^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/MilesLabPro/Loon/main/Script/jd_price_line.js?v=5, requires-body=true, timeout=30, tag=京东比价折线, argument=[{dark_mode},{cookie_capture}]
 [MITM]
 hostname = in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com

@@ -277,7 +277,7 @@ function buildPriceTableHTML(priceList, productId, spbh) {
   return `
 <div class="price-container">
   <table class="price-table">
-    <thead><tr><th>类型</th><th>日期</th><th>价格</th><th>差价 <button onclick="var d=document.documentElement,b=this;if(b.textContent=='☀︎'){b.textContent='☾';b.style.fontSize='13px';b.style.padding='0';d.setAttribute('data-theme','dark')}else{b.textContent='☀︎';b.style.fontSize='20px';b.style.padding='0 0 3px';d.setAttribute('data-theme','light')}window.initializeChart&&window.initializeChart()" style="width:34px;height:22px;border-radius:11px;border:1px solid #fff;background:transparent;color:#fff;font-size:20px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;line-height:1;vertical-align:middle">☀︎</button></th></tr></thead>
+    <thead><tr><th>类型</th><th>日期</th><th>价格</th><th>差价 <button onclick="var d=document.documentElement,b=this;if(b.textContent=='☀︎'){b.textContent='☾';b.style.fontSize='13px';b.style.padding='0';d.setAttribute('data-theme','dark')}else{b.textContent='☀︎';b.style.fontSize='20px';b.style.padding='0 0 3px';d.setAttribute('data-theme','light')}window.initializeChart&&window.initializeChart()" style="width:34px;height:22px;border-radius:11px;border:1px solid #fff;background:transparent;color:#fff;font-size:20px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;line-height:1;vertical-align:middle;margin-left:18px;transform:translateY(0)">☀︎</button></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="4">暂无历史价格数据</td></tr>'}</tbody>
   </table>
   <canvas id="priceChart" height="100"></canvas>
@@ -288,8 +288,8 @@ body, table { font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", H
 [data-theme="dark"] { --background-color: #1a1a1a; --text-color: #f0f0f0; --border-color: #444; --shadow-color: rgba(0,0,0,0.2); }
 .price-container { max-width: 800px; margin: 0 auto; padding: 10px; font-size: 13px; font-weight: bold; background: var(--background-color); color: var(--text-color); border-radius: 0; overflow: hidden; box-shadow: none; transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
 .price-table { width: 100%; border-collapse: collapse; border-spacing: 0; border-radius: 8px; overflow: hidden; }
-.price-table thead tr { background: linear-gradient(to right, #ff6666, #e61a23); }
-.price-table th { background: none; color: #fff; padding: 12px; text-align: left; font-weight: bold; border: none; }
+.price-table thead tr { background: #e61a23; }
+.price-table th { background: none; color: #fff; padding: 12px; text-align: left; font-weight: bold; border: none; vertical-align: middle; line-height: 22px; }
 .price-table td { padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--text-color); transition: color 0.3s ease; }
 .price-diff.up { color: #C91623; }
 .price-diff.down { color: #00aa00; }
