@@ -1,5 +1,5 @@
 #!name = 京东比价折线
-#!desc = 1.增加Cookie开关、强制黑暗开关\n2.表头差价旁太阳月亮开关切换深浅\n3.点击价格趋势跳转慢慢买\n4.适配京东v16.1.83\n5.参考原作者githubdulong、苍井灰灰比价代码
+#!desc = 1.增加Cookie开关、强制黑暗开关；2.表头差价旁太阳月亮开关切换深浅；3.点击价格趋势跳转慢慢买；4.适配京东v16.1.83；5.参考原作者githubdulong、苍井灰灰比价代码
 #!author = Miles
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
 #!arguments-desc=dark_mode:黑暗模式开关，cookie_capture:获取Cookie开关
