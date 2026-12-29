@@ -277,7 +277,7 @@ function buildPriceTableHTML(priceList, productId, spbh) {
   return `
 <div class="price-container">
   <table class="price-table">
-    <thead><tr><th>类型</th><th>日期</th><th>价格</th><th>差价</th></tr></thead>
+    <thead><tr><th>类型</th><th>日期</th><th>价格</th><th>差价 <button onclick="var d=document.documentElement,b=this;if(b.textContent=='☀︎'){b.textContent='☾';b.style.fontSize='13px';b.style.padding='0';d.setAttribute('data-theme','dark')}else{b.textContent='☀︎';b.style.fontSize='20px';b.style.padding='0 0 3px';d.setAttribute('data-theme','light')}window.initializeChart&&window.initializeChart()" style="width:34px;height:22px;border-radius:11px;border:1px solid #fff;background:transparent;color:#fff;font-size:20px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;line-height:1;vertical-align:middle">☀︎</button></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="4">暂无历史价格数据</td></tr>'}</tbody>
   </table>
   <canvas id="priceChart" height="100"></canvas>
@@ -299,10 +299,11 @@ const setTimeBasedTheme = () => {
     const themeTime = "${$.themeTime}".split("-");
     let start = parseInt(themeTime[0]) || 7, end = parseInt(themeTime[1]) || 19;
     const currentHour = new Date().getHours();
-    const isDarkTime = currentHour < start || currentHour >= end;
+    let isDarkTime = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    try{const bg=getComputedStyle(document.body).backgroundColor.match(/\d+/g); if(bg&&bg.length>=3){const lum=(+bg[0]*299+ +bg[1]*587+ +bg[2]*114)/1000; isDarkTime=lum<128;}}catch(e){}
     document.documentElement.setAttribute('data-theme', isDarkTime ? 'dark' : 'light');
 };
-const initializeChart = () => {
+window.initializeChart = () => {
     const canvas = document.getElementById('priceChart'); if (!canvas) return;
     const ctx = canvas.getContext('2d'); if (!ctx) return;
     if (window.priceChartInstance) { window.priceChartInstance.destroy(); }

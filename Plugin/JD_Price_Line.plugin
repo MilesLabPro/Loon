@@ -1,11 +1,11 @@
-#!name=京东比价折线
-#!desc=慢慢买捕获后京东显示比价折线，无返佣
-#!author=Miles
-#!icon=https://cdn.jsdelivr.net/gh/MilesLabPro/loon-icons@main/icons/jd.png
+#!name = 京东比价折线
+#!desc = 慢慢买捕获后京东显示比价折线，无返佣
+#!author = Miles
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
 #!arguments-desc=dark_mode:黑暗模式开关，cookie_capture:获取Cookie开关
 [Argument]
-dark_mode=switch,false,tag=黑暗模式,desc=开启后折线强制深色
-cookie_capture=switch,true,tag=获取Cookie,desc=关闭后不再捕获慢慢买Cookie
+dark_mode = switch,true,type=boolean,tag=黑暗模式,desc=开启后折线强制深色
+cookie_capture = switch,true,type=boolean,tag=获取Cookie,desc=关闭后不再捕获慢慢买Cookie
 [Script]
 http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/MilesLabPro/Loon/main/Script/jd_price_line.js, requires-body=true, timeout=30, tag=慢慢买CK, argument=[{dark_mode},{cookie_capture}]
 http-response ^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/MilesLabPro/Loon/main/Script/jd_price_line.js, requires-body=true, timeout=30, tag=京东比价折线, argument=[{dark_mode},{cookie_capture}]
